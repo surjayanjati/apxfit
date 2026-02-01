@@ -16,7 +16,8 @@ Authentication microservice built with TypeScript, Express, and MongoDB.
 ```
 auth-service/
 ├── src/
-│   ├── app.ts              # Application entry point
+│   ├── app.ts              # Express app (middleware, routes, health)
+│   ├── server.ts           # Server entry (DB connect, listen)
 │   ├── config/
 │   │   └── database.ts     # MongoDB connection
 │   ├── controllers/

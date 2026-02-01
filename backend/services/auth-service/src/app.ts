@@ -1,17 +1,10 @@
-import express, { Application, Request, Response } from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
+import express, { Application } from "express";
+import cors from "cors";
 
-import connectDB from './config/database';
-import authRoutes from './routes/authRoutes';
-
-dotenv.config();
-
-// Connect to database
-connectDB();
+import authRoutes from "./routes/authRoutes";
+import { health, mongoHealth } from "./controllers/healthController";
 
 const app: Application = express();
-const PORT: number = parseInt(process.env.PORT || '3001', 10);
 
 // Middleware
 app.use(cors());
@@ -19,14 +12,10 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-app.use('/api/auth', authRoutes);
+app.use("/api/auth", authRoutes);
 
-// Health check
-app.get('/health', (req: Request, res: Response) => {
-  res.json({ status: 'OK', service: 'auth-service', port: PORT });
-});
+// Health checks
+app.get("/health", health);
+app.get("/health/mongo", mongoHealth);
 
-// Start server
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Auth Service running on port ${PORT}`);
-});
+export default app;

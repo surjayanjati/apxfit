@@ -1,10 +1,14 @@
 import { Response } from 'express';
-import jwt from 'jsonwebtoken';
-import User, { IUser } from '../models/User';
-import { AuthRequest, RegisterRequest, LoginRequest } from '../types';
+import jwt, { SignOptions } from 'jsonwebtoken';
+import User from '../models/User';
+import { AuthRequest } from '../types';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+
+const signOptions: SignOptions = {
+  expiresIn: JWT_EXPIRES_IN as SignOptions['expiresIn'],
+};
 
 interface ApiResponse<T = any> {
   success: boolean;
@@ -45,7 +49,7 @@ export const register = async (req: AuthRequest, res: Response<ApiResponse>): Pr
     const token = jwt.sign(
       { userId: user._id.toString(), email: user.email },
       JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN }
+      signOptions
     );
 
     res.status(201).json({
@@ -108,7 +112,7 @@ export const login = async (req: AuthRequest, res: Response<ApiResponse>): Promi
     const token = jwt.sign(
       { userId: user._id.toString(), email: user.email },
       JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN }
+      signOptions
     );
 
     res.json({
@@ -156,6 +160,7 @@ export const getMe = async (req: AuthRequest, res: Response<ApiResponse>): Promi
 
     res.json({
       success: true,
+      message: 'User found',
       data: { user }
     });
   } catch (error) {

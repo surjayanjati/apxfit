@@ -2,41 +2,50 @@ version: '3.8'
 
 services:
   # MongoDB Database
+  # "27018:27018" = host:container. Mongo runs on 27018 inside container; connect at mongo:27018.
   mongo:
     image: mongo:7
     container_name: apx-mongo
     restart: unless-stopped
+    command: mongod --port 27018
     ports:
-      - "27017:27017"
+      - "27018:27018"
     volumes:
       - mongo_data:/data/db
     networks:
       - apx-network
     environment:
       MONGO_INITDB_DATABASE: authdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27018", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
-  # Auth Service
+  # Auth Service — no host ports; nginx proxies /api/auth and /health from port 80
   auth-service:
     build:
       context: ./services/auth-service
       dockerfile: Dockerfile
     container_name: apx-auth-service
     restart: unless-stopped
-    ports:
-      - "3001:3001"
-    environment:
-      - PORT=3001
-      - MONGO_URI=mongodb://mongo:27017/authdb
-      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
-      - JWT_EXPIRES_IN=7d
-      - NODE_ENV=development
+    env_file:
+      - ./services/auth-service/.env
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     networks:
       - apx-network
     volumes:
       - ./services/auth-service:/app
       - /app/node_modules
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   # Nginx Reverse Proxy
   nginx:
@@ -50,9 +59,16 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
     depends_on:
-      - auth-service
+      auth-service:
+        condition: service_healthy
     networks:
       - apx-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
 volumes:
   mongo_data:

@@ -58,3 +58,17 @@ docker-compose up -d mongo
 ## Environment Variables
 
 Each service should have its own `.env` file. See `.env.example` in each service directory.
+
+## MongoDB port
+
+MongoDB is exposed as `HOST_PORT:27017` in `docker-compose.yml`. To use a different **host** port (e.g. 27018):
+
+1. Edit `docker-compose.yml` → `mongo` → `ports`:
+   ```yaml
+   ports:
+     - "27018:27017"   # host 27018 → container 27017
+   ```
+2. Restart: `docker-compose up -d mongo`.
+3. Connect from your machine: `mongodb://localhost:27018` (Compass, etc.).
+
+The auth service uses `mongodb://mongo:27017` inside Docker; that stays the same. Only change the left side of `ports` if you need a different host port.
