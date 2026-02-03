@@ -1,8 +1,7 @@
 services:
-  # Auth Service — Flex Mantra; connects to MongoDB Atlas; nginx proxies /api/auth and /health
   auth-service:
     build:
-      context: ./services/auth-service
+      context: ./backend/services/auth-service
       dockerfile: Dockerfile
     image: surjayanjati/flex-mantra-auth-service:v-1.0.0
     container_name: flex-mantra-auth-service
@@ -11,7 +10,7 @@ services:
       - 8.8.8.8
       - 8.8.4.4
     env_file:
-      - ./services/auth-service/.env
+      - ./backend/services/auth-service/.env
     networks:
       - flex-mantra-network
     healthcheck:
@@ -21,10 +20,9 @@ services:
       start_period: 60s
       retries: 6
 
-  # Nginx Reverse Proxy (config baked into image to avoid mount permission issues)
   nginx:
     build:
-      context: ./nginx
+      context: ./backend/nginx
       dockerfile: Dockerfile
     image: surjayanjati/flex-mantra-nginx:v-1.0.0
     container_name: flex-mantra-nginx

@@ -22,10 +22,10 @@ jobs:
         username: ${{ secrets.DOCKER_USERNAME }}
         password: ${{ secrets.DOCKER_PASSWORD }}
     
-    #step 3: build the docker images----
+    # step 3: Build Docker images
      - name: Build Docker images
-       run: docker-compose build
-    
-    #step 4 : Push the docker images to the registry
+       run: docker compose build
+
+    # step 4: Push Docker images
      - name: Push Docker images
-       run: docker-compose push
+       run: docker compose push
