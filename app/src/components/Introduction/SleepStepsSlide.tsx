@@ -260,7 +260,7 @@ export const SleepStepsSlide: React.FC<SleepStepsSlideProps> = ({
         </View>
 
         <Text style={styles.body}>
-          Sync phone and wearables with TechMantra. Sleep, steps, and activity
+          Sync phone and wearables with Flex Mantra. Sleep, steps, and activity
           stay connected—see the full picture in one place.
         </Text>
         <Text style={styles.bodySecondary}>

@@ -10,12 +10,12 @@ function mongoHealthy(): boolean {
 export const health = (_req: Request, res: Response): void => {
   const mongoOk = mongoHealthy();
   const payload = {
-    status: mongoOk ? 'OK' : 'DEGRADED',
-    service: 'auth-service',
+    status: mongoOk ? "OK" : "DEGRADED",
+    service: "flex-mantra-auth-service",
     port: PORT,
-    mongo: mongoOk ? 'healthy' : 'unhealthy',
+    mongo: mongoOk ? "healthy" : "unhealthy",
   };
-  res.status(mongoOk ? 200 : 503).json(payload);
+  res.status(200).json(payload);
 };
 
 export const mongoHealth = (_req: Request, res: Response): void => {

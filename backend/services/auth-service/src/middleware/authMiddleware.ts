@@ -1,35 +1,79 @@
-import { Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
-import { AuthRequest, JwtPayload } from '../types';
+import { Request, Response, NextFunction } from "express";
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+import type { JwtPayload } from "../interfaces";
+import { tokenUtils } from "../utils/toke.utils";
 
-export const authenticateToken = (
-  req: AuthRequest,
+export interface AuthenticatedRequest extends Request {
+  user?: JwtPayload;
+  token?: string;
+}
+
+function extractBearerToken(req: Request): string | null {
+  const authHeader = req.headers["authorization"];
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+  return authHeader.slice(7).trim() || null;
+}
+
+function unauth(res: Response, message: string): void {
+  res.status(401).json({
+    success: false,
+    message,
+    data: null,
+    jwtToken: null,
+  });
+}
+
+function forbidden(res: Response, message: string): void {
+  res.status(403).json({
+    success: false,
+    message,
+    data: null,
+    jwtToken: null,
+  });
+}
+
+export const authenticateUser = (
+  req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ): void => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
-
+  const token = extractBearerToken(req);
   if (!token) {
-    res.status(401).json({
-      success: false,
-      message: 'Access token required'
-    });
+    unauth(res, "Access token required");
     return;
   }
 
-  jwt.verify(token, JWT_SECRET, (err, decoded) => {
-    if (err) {
-      res.status(403).json({
-        success: false,
-        message: 'Invalid or expired token'
-      });
+  try {
+    const decoded = tokenUtils.verifyUserToken(token);
+    req.user = decoded;
+    req.token = token;
+    next();
+  } catch {
+    forbidden(res, "Invalid or expired user token");
+  }
+};
+
+export const authenticateAdmin = (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): void => {
+  const token = extractBearerToken(req);
+  if (!token) {
+    unauth(res, "Access token required");
+    return;
+  }
+
+  try {
+    const decoded = tokenUtils.verifyAdminToken(token);
+    if (decoded.role !== "admin") {
+      forbidden(res, "Admin access required");
       return;
     }
-    
-    req.user = decoded as JwtPayload;
+    req.user = decoded;
+    req.token = token;
     next();
-  });
+  } catch {
+    forbidden(res, "Invalid or expired admin token");
+  }
 };

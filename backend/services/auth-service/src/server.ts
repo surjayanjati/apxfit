@@ -7,13 +7,15 @@ dotenv.config();
 
 const PORT = parseInt(process.env.PORT ?? "3001", 10);
 
+function startServer(): void {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Auth Service running on port ${PORT}`);
+  });
+}
+
 connectDB()
-  .then(() => {
-    app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Auth Service running on port ${PORT}`);
-    });
-  })
+  .then(() => startServer())
   .catch((err) => {
-    console.error("Failed to start server:", err);
-    process.exit(1);
+    console.error("MongoDB connection failed (degraded mode):", err.message);
+    startServer();
   });

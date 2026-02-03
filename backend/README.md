@@ -1,6 +1,6 @@
 # Backend Services
 
-Backend microservices architecture built with TypeScript, Docker, Nginx, and MongoDB.
+Backend microservices architecture built with TypeScript, Docker, Nginx, and MongoDB Atlas.
 
 ## Structure
 
@@ -31,7 +31,7 @@ docker-compose down
 - **Language**: TypeScript
 - **Port**: 3001
 - **Routes**: `/api/auth/*`
-- **Database**: MongoDB
+- **Database**: MongoDB Atlas
 - **Tech**: Express, Mongoose, JWT
 
 ## Development
@@ -50,25 +50,6 @@ npm run build  # Compile TypeScript
 npm start      # Run compiled JavaScript
 ```
 
-Make sure MongoDB is running:
-```bash
-docker-compose up -d mongo
-```
-
 ## Environment Variables
 
-Each service should have its own `.env` file. See `.env.example` in each service directory.
-
-## MongoDB port
-
-MongoDB is exposed as `HOST_PORT:27017` in `docker-compose.yml`. To use a different **host** port (e.g. 27018):
-
-1. Edit `docker-compose.yml` → `mongo` → `ports`:
-   ```yaml
-   ports:
-     - "27018:27017"   # host 27018 → container 27017
-   ```
-2. Restart: `docker-compose up -d mongo`.
-3. Connect from your machine: `mongodb://localhost:27018` (Compass, etc.).
-
-The auth service uses `mongodb://mongo:27017` inside Docker; that stays the same. Only change the left side of `ports` if you need a different host port.
+Each service uses a `.env` file. Update `services/auth-service/.env` and replace `<db_password>` in `MONGO_URI` with your MongoDB Atlas cluster password.

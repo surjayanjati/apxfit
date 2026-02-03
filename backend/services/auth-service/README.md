@@ -42,7 +42,7 @@ auth-service/
 
 - Node.js 18+
 - npm or yarn
-- MongoDB (local or Docker)
+- MongoDB Atlas (or local instance)
 
 ### Installation
 
@@ -51,17 +51,14 @@ auth-service/
 npm install
 ```
 
-2. Create `.env` file:
-```bash
-cp .env.example .env
-```
-
-3. Update `.env` with your configuration:
+2. Update `.env` with your values. Replace `<db_password>` in `MONGO_URI` with your MongoDB Atlas cluster password. Do not commit real secrets.
 ```env
 PORT=3001
-MONGO_URI=mongodb://localhost:27017/authdb
+MONGO_URI=mongodb+srv://apxfit:<db_password>@cluster0.7tcgk8f.mongodb.net/authdb?retryWrites=true&w=majority&appName=Cluster0
 JWT_SECRET=your-super-secret-jwt-key-change-in-production
-JWT_EXPIRES_IN=7d
+JWT_USER_SECRET=your-user-jwt-secret-change-in-production
+JWT_ADMIN_SECRET=your-admin-jwt-secret-change-in-production
+JWT_EXPIRES_IN=15d
 NODE_ENV=development
 ```
 

@@ -16,8 +16,11 @@ import { useFormik } from 'formik';
 import { theme } from '../theme/theme';
 import { Button } from '../Modules/Button/Button';
 import { BackButton } from '../Modules/BackButton';
-import { userAsyncStorageUtils } from '../utils/asyncStorageUtils';
-import { userService } from '../services/user.service';
+import { useDispatch } from "react-redux";
+import { userAsyncStorageUtils } from "../utils/asyncStorageUtils";
+import { userService } from "../services/user.service";
+import type { User } from "../Interface/userInterface";
+import { setUser } from "../store/userSlice";
 import { useSubmitHook } from '../hooks/useSubmitHook';
 import { showErrorToast, showSuccessToast } from '../utils/toastUtils';
 
@@ -29,8 +32,8 @@ interface OTPFormValues {
 }
 //// Main functional component for the OTP Verify screen-------------------------------------/
 export const OTPVerifyScreen: React.FC = () => {
-  //// Exporting the curstom hook for the OTP verify -------------------------------------/
-  const { loading,  submit,setLoading } = useSubmitHook();
+  const dispatch = useDispatch();
+  const { loading, submit } = useSubmitHook();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const [email, setEmail] = React.useState<string>('');
@@ -87,15 +90,21 @@ export const OTPVerifyScreen: React.FC = () => {
     onSubmit: async (values: OTPFormValues) => {
       try {
         const otpCode = [values.otp0, values.otp1, values.otp2, values.otp3].join('');
-        const response = await submit(userService.otpVerify, { email: email, otp: otpCode });
-        if (response && response.success) {
-          // Show success toast
-          showSuccessToast('OTP verified', 'Redirecting to onboarding...');
-          // Clear form fields
+        const response = await submit(userService.otpVerify, {
+          email,
+          otp: otpCode,
+        });
+        if (response && response.success && response.data) {
+          const fullRes = await userService.getMe();
+          if (fullRes?.success && fullRes.data) {
+            dispatch(setUser(fullRes.data as User));
+          } else {
+            dispatch(setUser(response.data as User));
+          }
+          showSuccessToast("OTP verified", "Redirecting to onboarding...");
           formik.resetForm();
-          // Navigate to onboarding after OTP verification
           setTimeout(() => {
-            (navigation as any).navigate('Onboarding');
+            (navigation as any).navigate("Onboarding");
           }, 500);
         } else {
           // Show error toast

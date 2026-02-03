@@ -11,14 +11,14 @@ import { theme } from '../../theme/theme';
 
 const { width } = Dimensions.get('window');
 
-interface HowApxFitHelpsSlideProps {
+interface HowFlexMantraHelpsSlideProps {
   isActive?: boolean;
 }
 
 const VIDEO_WIDTH = width * 0.88;
 const VIDEO_HEIGHT = 220;
 
-export const HowApxFitHelpsSlide: React.FC<HowApxFitHelpsSlideProps> = ({
+export const HowFlexMantraHelpsSlide: React.FC<HowFlexMantraHelpsSlideProps> = ({
   isActive = false,
 }) => {
   return (
@@ -27,7 +27,7 @@ export const HowApxFitHelpsSlide: React.FC<HowApxFitHelpsSlideProps> = ({
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>How TechMantra Helps</Text>
+        <Text style={styles.title}>How Flex Mantra Helps</Text>
         <Text style={styles.subtitle}>
           Your progress, visualized
         </Text>
@@ -44,7 +44,7 @@ export const HowApxFitHelpsSlide: React.FC<HowApxFitHelpsSlideProps> = ({
             />
           </View>
           <Text style={styles.body}>
-            See how TechMantra moves your fitness journey forward—track meals, hit
+            See how Flex Mantra moves your fitness journey forward—track meals, hit
             macros, and watch your growth over time.
           </Text>
         </View>

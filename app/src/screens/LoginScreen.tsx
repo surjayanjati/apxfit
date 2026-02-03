@@ -18,10 +18,13 @@ import { BackButton } from '../Modules/BackButton';
 import { TextInputModule } from '../Modules/TextInputModule';
 import { PrivacyPolicyBottomSheet } from '../Modules/bottomsheet/PrivacyPolicyBottomSheet';
 import { AppleSignInButton, GoogleSignInButton } from '../components/Login';
-import { userAsyncStorageUtils } from '../utils/asyncStorageUtils';
-import { useSubmitHook } from '../hooks/useSubmitHook';
-import { userService } from '../services/user.service';
-import { showErrorToast, showSuccessToast } from '../utils/toastUtils';
+import { useDispatch } from "react-redux";
+import { userAsyncStorageUtils } from "../utils/asyncStorageUtils";
+import { useSubmitHook } from "../hooks/useSubmitHook";
+import { userService } from "../services/user.service";
+import { setUser } from "../store/userSlice";
+import { showErrorToast, showSuccessToast } from "../utils/toastUtils";
+import type { User } from "../Interface/userInterface";
 
 
 
@@ -33,8 +36,8 @@ interface LoginFormValues {
 ///// Main functional component for the LoginScreen-------------------------------------/
 
 export const LoginScreen: React.FC = () => {
-    //// Exporting the curstom hook for the login -------------------------------------/
-    const { loading, error, success, data, submit,setLoading } = useSubmitHook();
+  const dispatch = useDispatch();
+  const { loading, submit } = useSubmitHook();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
@@ -68,16 +71,13 @@ export const LoginScreen: React.FC = () => {
     onSubmit: async (values: LoginFormValues) => {
       try {
         const response = await submit(userService.login, { email: values.email });
-        if (response && response.success) {
-          // Save email to AsyncStorage
+        if (response && response.success && response.data) {
+          dispatch(setUser(response.data as User));
           await userAsyncStorageUtils.saveUserEmail(values.email);
-          // Show success toast
-          showSuccessToast('Login successful', 'Redirecting to verification...');
-          // Clear form fields
+          showSuccessToast("Login successful", "Redirecting to verification...");
           formik.resetForm();
-          // Navigate to OTP screen (no email param needed)
           setTimeout(() => {
-            (navigation as any).navigate('OTPVerify');
+            (navigation as any).navigate("OTPVerify");
           }, 500);
         } else {
           // Show error toast

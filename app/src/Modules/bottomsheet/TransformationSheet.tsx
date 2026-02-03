@@ -433,7 +433,7 @@ export const TransformationSheet: React.FC<TransformationSheetProps> = ({
               textAlign: 'center',
               letterSpacing: -1,
             }}>
-            How TechMantra Helps
+            How Flex Mantra Helps
           </Text>
 
           {/* Video Graph Container */}
@@ -516,7 +516,7 @@ export const TransformationSheet: React.FC<TransformationSheetProps> = ({
                 marginTop: theme.spacing.xl,
                 paddingHorizontal: theme.spacing.md,
               }}>
-              See how TechMantra moves your fitness journey forward, one step at a time.
+              See how Flex Mantra moves your fitness journey forward, one step at a time.
             </Text>
           </View>
         </ScrollView>

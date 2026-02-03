@@ -33,14 +33,14 @@ export interface NutritionData {
 }
 
 /**
- * User: everything at root. onboarding / nutrition are booleans (true when completed).
- * AsyncStorage stores this shape under key "user".
+ * User: everything at root (User + UserDetails merged).
+ * onboarding / nutritionOnboarding are booleans (true when completed).
  */
 export interface User {
   _id?: string;
   email?: string;
   onboarding?: boolean;
-  nutrition?: boolean;
+  nutritionOnboarding?: boolean;
   // Onboarding fields (flat)
   name?: string;
   dateOfBirth?: Date;
@@ -58,7 +58,7 @@ export interface User {
   mealPreferences?: string[] | null;
   dietaryRestrictions?: string[] | null;
   medicalConditions?: string[];
-  // Nutrition fields (flat)
+  // From latest Target (when merged from backend)
   calorieIntake?: number;
   protein?: number;
   fat?: number;
@@ -75,7 +75,8 @@ export interface LoginRequestBody {
 export interface LoginResponse {
   success: boolean;
   message: string;
-  data: User;
+  data: User | Record<string, unknown>;
+  jwtToken?: string | null;
 }
 
 export interface OTPVerifyRequestBody {
@@ -86,5 +87,6 @@ export interface OTPVerifyRequestBody {
 export interface OTPVerifyResponse {
   success: boolean;
   message: string;
-  data: User;
+  data: User | Record<string, unknown>;
+  jwtToken?: string | null;
 }

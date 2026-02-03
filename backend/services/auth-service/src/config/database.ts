@@ -1,4 +1,8 @@
-import mongoose from 'mongoose';
+import dns from "dns";
+import mongoose from "mongoose";
+
+// Use public DNS to fix querySrv ECONNREFUSED (common on some networks)
+dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
 
 const connectDB = async (): Promise<void> => {
   try {
@@ -12,8 +16,8 @@ const connectDB = async (): Promise<void> => {
 
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.error('Database connection error:', error);
-    process.exit(1);
+    console.error("Database connection error:", error);
+    throw error;
   }
 };
 

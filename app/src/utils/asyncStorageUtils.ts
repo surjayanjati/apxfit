@@ -1,14 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User } from '../Interface/userInterface';
 
-const STORAGE_KEY = 'user';
+const STORAGE_KEY = "user";
+const JWT_TOKEN_KEY = "jwtToken";
 
 const ONBOARDING_KEYS: (keyof User)[] = [
   'name', 'dateOfBirth', 'sex', 'height', 'heightUnit', 'weight', 'weightUnit',
   'goals', 'targetWeight', 'targetDate', 'workoutTime', 'fitnessLevel', 'activityLevel',
   'mealPreferences', 'dietaryRestrictions', 'medicalConditions',
 ];
-const NUTRITION_KEYS: (keyof User)[] = ['calorieIntake', 'protein', 'fat', 'carbs', 'water', 'steps'];
+const NUTRITION_KEYS: (keyof User)[] = [
+  "calorieIntake",
+  "protein",
+  "fat",
+  "carbs",
+  "water",
+  "steps",
+];
 
 /**
  * User AsyncStorage Utilities
@@ -65,6 +73,18 @@ export const userAsyncStorageUtils = {
     return u?.email ?? null;
   },
 
+  saveUserToken: async (token: string): Promise<void> => {
+    await AsyncStorage.setItem(JWT_TOKEN_KEY, token);
+  },
+
+  getUserToken: async (): Promise<string | null> => {
+    return AsyncStorage.getItem(JWT_TOKEN_KEY);
+  },
+
+  clearUserToken: async (): Promise<void> => {
+    await AsyncStorage.removeItem(JWT_TOKEN_KEY);
+  },
+
   saveOnboardingData: async (
     data: Partial<Pick<User, (typeof ONBOARDING_KEYS)[number]>>,
     markComplete?: boolean
@@ -93,11 +113,13 @@ export const userAsyncStorageUtils = {
   ): Promise<void> => {
     const existing = (await userAsyncStorageUtils.getUser()) ?? {};
     const merged = { ...existing, ...data } as User;
-    if (markComplete) merged.nutrition = true;
+    if (markComplete) merged.nutritionOnboarding = true;
     await userAsyncStorageUtils.saveUser(merged);
   },
 
-  getNutritionData: async (): Promise<Pick<User, (typeof NUTRITION_KEYS)[number]> | null> => {
+  getNutritionData: async (): Promise<
+    Pick<User, (typeof NUTRITION_KEYS)[number]> | null
+  > => {
     const u = await userAsyncStorageUtils.getUser();
     if (!u) return null;
     const out = {} as Pick<User, (typeof NUTRITION_KEYS)[number]>;
@@ -112,8 +134,9 @@ export const userAsyncStorageUtils = {
   clearUserData: async (): Promise<void> => {
     try {
       await AsyncStorage.removeItem(STORAGE_KEY);
+      await AsyncStorage.removeItem(JWT_TOKEN_KEY);
     } catch (e) {
-      console.error('Error clearing user data:', e);
+      console.error("Error clearing user data:", e);
       throw e;
     }
   },
